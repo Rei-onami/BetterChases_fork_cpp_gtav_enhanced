@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{7C1E5B52-3F0A-4C7E-9B1D-2A6F4E8C9D10}</ProjectGuid>
+    <RootNamespace>BetterChases</RootNamespace>
+    <!-- путь к ScriptHookV SDK: поправьте под себя -->
+    <ShvSdk Condition="'$(ShvSdk)'==''">C:\ScriptHookV_SDK</ShvSdk>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Label="Configuration">
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <PropertyGroup>
+    <TargetExt>.dll</TargetExt>
+  </PropertyGroup>
+  <ItemDefinitionGroup>
+    <ClCompile>
+      <Optimization>MaxSpeed</Optimization>
+      <LanguageStandard>stdcpp17</LanguageStandard>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <AdditionalIncludeDirectories>C:\Users\rei\source\repos\gta\gtav_better_chases\BetterChases\inc</AdditionalIncludeDirectories>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <Link>
+      <AdditionalDependencies>ScriptHookV.lib;user32.lib;%(AdditionalDependencies)</AdditionalDependencies>
+      <OutputFile Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(OutDir)$(TargetName).asi</OutputFile>
+      <AdditionalLibraryDirectories Condition="'$(Configuration)|$(Platform)'=='Release|x64'">C:\Users\rei\source\repos\gta\gtav_better_chases\BetterChases\lib</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="*.cpp" />
+    <ClCompile Include="systems\cache.cpp" />
+    <ClCompile Include="systems\input.cpp" />
+    <ClCompile Include="systems\tactics.cpp" />
+    <ClCompile Include="systems\wanted.cpp" />
+    <ClCompile Include="systems\peds.cpp" />
+    <ClCompile Include="systems\warrants.cpp" />
+    <ClCompile Include="systems\witnesses.cpp" />
+    <ClCompile Include="systems\chase.cpp" />
+    <ClCompile Include="systems\crimes.cpp" />
+    <ClCompile Include="systems\dispatch.cpp" />
+    <ClCompile Include="ui\config.cpp" />
+    <ClCompile Include="ui\hud.cpp" />
+    <ClCompile Include="ui\menu.cpp" />
+    <ClCompile Include="ui\notify.cpp" />
+    <ClCompile Include="ui\ui.cpp" />
+    <ClInclude Include="data\cache.h" />
+    <ClInclude Include="data\config.h" />
+    <ClInclude Include="data\hud.h" />
+    <ClInclude Include="data\input.h" />
+    <ClInclude Include="data\menu.h" />
+    <ClInclude Include="data\notify.h" />
+    <ClInclude Include="data\tactics.h" />
+    <ClInclude Include="data\ui.h" />
+    <ClInclude Include="data\wanted.h" />
+    <ClInclude Include="data\peds.h" />
+    <ClInclude Include="data\warrants.h" />
+    <ClInclude Include="data\witnesses.h" />
+    <ClInclude Include="data\chase.h" />
+    <ClInclude Include="data\crimes.h" />
+    <ClInclude Include="data\dispatch.h" />
+    <ClInclude Include="data\report.h" />
+    <ClInclude Include="inc\enums.h" />
+    <ClInclude Include="inc\keyboard.h" />
+    <ClInclude Include="inc\main.h" />
+    <ClInclude Include="inc\nativeCaller.h" />
+    <ClInclude Include="inc\natives.h" />
+    <ClInclude Include="inc\script.h" />
+    <ClInclude Include="inc\types.h" />
+    <ClInclude Include="inc\utils.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="lib\ScriptHookV.lib" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

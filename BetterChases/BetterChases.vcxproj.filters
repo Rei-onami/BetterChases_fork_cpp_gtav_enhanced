@@ -1,0 +1,149 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <Filter Include="Source Files">
+      <UniqueIdentifier>{c5068f2d-001c-4971-8e1e-547a6d440dcb}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files">
+      <UniqueIdentifier>{c3994c81-a070-4d5f-873b-c08ae17f3a9b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\data">
+      <UniqueIdentifier>{a5566cac-9ed1-4222-bc6e-2e296ad0504c}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\systems">
+      <UniqueIdentifier>{2fb6ce7b-2d2c-4b1e-b620-c07ec9aa3847}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\ui">
+      <UniqueIdentifier>{b29dc7d4-4a43-423a-87b6-78f729bf5a44}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="inc\enums.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\keyboard.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\main.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\nativeCaller.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\natives.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\script.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\types.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="inc\utils.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="data\cache.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\config.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\hud.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\input.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\menu.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\notify.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\ui.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\peds.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\chase.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\crimes.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\dispatch.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\report.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\witnesses.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\wanted.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\tactics.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+    <ClInclude Include="data\warrants.h">
+      <Filter>Source Files\data</Filter>
+    </ClInclude>
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="*.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\cache.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\input.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\peds.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\chase.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\crimes.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\dispatch.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\witnesses.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\wanted.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\config.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\hud.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\menu.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\notify.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="ui\ui.cpp">
+      <Filter>Source Files\ui</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\tactics.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+    <ClCompile Include="systems\warrants.cpp">
+      <Filter>Source Files\systems</Filter>
+    </ClCompile>
+  </ItemGroup>
+  <ItemGroup>
+    <Library Include="lib\ScriptHookV.lib">
+      <Filter>Source Files</Filter>
+    </Library>
+  </ItemGroup>
+</Project>
