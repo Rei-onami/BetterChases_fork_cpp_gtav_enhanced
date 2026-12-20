@@ -148,7 +148,9 @@ namespace
         AddI("WitnessMs", "Witness Accumulate ms", t.witnessMs, 100, 1000, 50);
         AddI("WitnessTrackMs", "Cop Blink Track ms", t.witnessTrackMs, 150, 2000, 50);
         AddI("WitnessSearchMs", "Cop Search Ray ms", t.witnessSearchMs, 150, 2000, 50);
-        AddI("CopStateMs", "Cop Info Age ms", t.copStateMs, 100, 2000, 50);
+        AddI("CopStateMs", "Cop Near Info Age ms", t.copStateMs, 100, 2000, 50);
+        AddI("CopFarStateMs", "Cop Far Info Age ms", t.copFarStateMs, 300, 5000, 100);
+        AddI("CopLodDist", "Cop LOD Distance (m)", t.copLodDist, 30, 300, 10);
         AddI("CopsPerFrame", "Cops Updated / Frame", t.copsPerFrame, 1, 10);
         AddI("CrimePedsPerTick", "Crime Peds / Check", t.crimePedsPerTick, 4, 128, 4);
         AddI("CrimesMs", "Crimes ms", t.crimesMs, 50, 1000, 10);

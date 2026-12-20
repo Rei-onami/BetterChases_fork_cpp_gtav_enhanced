@@ -128,11 +128,25 @@ namespace peds
         const int now = cache::Now();
         if (s_cops.empty() || now - s_lastAsk > IDLE_MS) return;
 
+        const Vector3 playerPos = cache::PlayerPos();
+        const float lodDistSq = static_cast<float>(cfg::o.timing.copLodDist * cfg::o.timing.copLodDist);
+
         int budget = cfg::o.timing.copsPerFrame;
         for (size_t i = 0; i < s_cops.size() && budget > 0; ++i)
         {
             Cop& c = s_cops[s_cursor++ % s_cops.size()];
-            if (c.updatedAt && now - c.updatedAt < cfg::o.timing.copStateMs && now >= c.updatedAt) continue;
+
+            if (c.updatedAt && now >= c.updatedAt)
+            {
+                const float dx = c.pos.x - playerPos.x;
+                const float dy = c.pos.y - playerPos.y;
+                const int maxAge = (dx * dx + dy * dy <= lodDistSq)
+                    ? cfg::o.timing.copStateMs
+                    : cfg::o.timing.copFarStateMs;
+
+                if (now - c.updatedAt < maxAge) continue;
+            }
+
             Refresh(c);
             --budget;
         }

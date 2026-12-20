@@ -107,7 +107,9 @@ namespace cfg
             int witnessMs = 250;          // шаг расчёта накопления/остывания шкалы
             int witnessTrackMs = 500;     // "моргание" луча ведущего копа (когда игрок на виду)
             int witnessSearchMs = 350;    // интервал луча в режиме поиска (когда игрок спрятался)
-            int copStateMs = 500;         // как часто обновлять сведения о копе
+            int copStateMs = 500;         // как часто обновлять ближних копов (< CopLodDist)
+            int copFarStateMs = 1500;     // как часто обновлять дальних копов (> CopLodDist)
+            int copLodDist = 80;          // дистанция разделения ближних/дальних копов, м
             int copsPerFrame = 2;         // сколько копов обновлять за кадр
             int crimePedsPerTick = 16;    // ближних педов на проверку урона/убийств за опрос
             int crimesMs = 250;

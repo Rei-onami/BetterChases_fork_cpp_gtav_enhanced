@@ -6,14 +6,14 @@
 
 namespace cache
 {
-    void    NewFrame();     // один раз в начале каждого кадра
-    int     Now();          // игровое время, мс
+    void    NewFrame();        // один раз в начале каждого кадра
+    int     Now();             // игровое время, мс
     Player  PlayerId();
     Ped     PlayerPed();
     Vehicle PlayerVehicle();   // 0, если пешком
+    Vector3 PlayerPos();       // позиция игрока, кэшируется на текущий кадр
     int     Wanted();          // звёзды
 }
-
 // Пропуск опросов по времени: if (timer.Due(cfg::o.timing.xxxMs)) { ... }
 struct Every
 {

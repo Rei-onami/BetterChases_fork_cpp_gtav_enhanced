@@ -157,10 +157,14 @@ namespace
         const bool checkTraffic = cfg::o.chase.copsManageTraffic && chaseActive;
         if (!checkPit && !checkTraffic) return;
 
-        const Vector3 playerPos = ENTITY::GET_ENTITY_COORDS(playerPed, FALSE);
+        const bool scanDue = checkTraffic && s_copScanTimer.Due(cfg::o.timing.copScanMs);
+        const bool driveDue = s_drivingTimer.Due(cfg::o.timing.drivingTacticsMs);
+        if (!scanDue && !driveDue) return;
+
+        const Vector3 playerPos = cache::PlayerPos();
 
         // Обновляем кэш машин вокруг игрока раз в copScanMs (150 мс)
-        if (checkTraffic && s_copScanTimer.Due(cfg::o.timing.copScanMs))
+        if (scanDue)
         {
             s_nearbyVehicles.clear();
             int handles[256];
@@ -176,6 +180,8 @@ namespace
                     s_nearbyVehicles.push_back({ v, vPos });
             }
         }
+
+        if (!driveDue) return;
 
         // Физическое притормаживание проверяем раз в DrivingTacticsMs (по умолчанию 35 мс)
         if (!s_drivingTimer.Due(cfg::o.timing.drivingTacticsMs)) return;
