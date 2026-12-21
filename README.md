@@ -68,11 +68,13 @@ WitnessMs=300
 WitnessTrackMs=600
 WitnessSearchMs=450
 CopStateMs=650
+CopFarStateMs=2600
+CopLodDist=80
 CopsPerFrame=3
+CopScanMs=200
 CrimePedsPerTick=24
 CrimesMs=330
 DispatchMs=650
-CopScanMs=200
 TaserMs=260
 PopulatedMs=650
 SurrenderMs=130
@@ -93,19 +95,21 @@ WitnessMs=250
 WitnessTrackMs=500
 WitnessSearchMs=350
 CopStateMs=500
+CopFarStateMs=2000
+CopLodDist=80
 CopsPerFrame=2
+CopScanMs=150
 CrimePedsPerTick=16
 CrimesMs=250
 DispatchMs=500
-CopScanMs=150
+DrivingTacticsMs=35
 TaserMs=200
 PopulatedMs=500
 SurrenderMs=100
 WarrantMs=250
-DrivingTacticsMs=35
 ```
 
-### 3. 144 FPS Preset (High Responsiveness, Minimal Per-Frame Load)
+### 3. 144 FPS Preset (High Responsiveness)
 
 Because there are more frames per second, `CopsPerFrame=1` updates cops even faster than `2` at 60 FPS while distributing work much more evenly across frames (flat 1% Low FPS).
 
@@ -118,16 +122,18 @@ WitnessMs=200
 WitnessTrackMs=450
 WitnessSearchMs=300
 CopStateMs=400
+CopFarStateMs=1600
+CopLodDist=80
 CopsPerFrame=1
+CopScanMs=120
 CrimePedsPerTick=12
 CrimesMs=200
 DispatchMs=450
-CopScanMs=120
+DrivingTacticsMs=20
 TaserMs=150
 PopulatedMs=450
 SurrenderMs=75
 WarrantMs=200
-DrivingTacticsMs=20
 ```
 
 ---
