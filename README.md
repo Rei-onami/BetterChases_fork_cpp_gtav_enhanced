@@ -1,69 +1,65 @@
-# BetterChases (ScriptHookV, GTA V Enhanced)
+# Better Chases — ASI Version (ScriptHookV, GTA V Enhanced)
+
+## What Improved Overall
+
+| Metric | C# Version | C++ Mod (Native ScriptHookV) | Performance Gain |
+| :--- | :--- | :--- | :--- |
+| **Synchronous Raycasts (LOS)** | 15–40+ rays/sec (for every cop within 60 m every 200 ms) | 2–3 rays/sec (a single lead cop "blinks" every 500 ms; search mode every 350 ms) | **7–15× fewer** heavy physics engine calls |
+| **Traffic & Ped Scanning** | Every frame (60–144×/sec) via `GetNearbyPeds` + `GetNearbyVehicles` around every cop car | One shared snapshot every 150–300 ms + in-memory distance culling | **20–40× fewer** entity pool iterations |
+| **Damage & Kill Checks** | Iterates over every ped on the map (150–250 entities) every 250 ms | Culls entities beyond 75 m in memory + checks batches of 16 nearby peds | **10–15× fewer** `HAS_ENTITY_BEEN_DAMAGED` native calls |
+| **Native Calls from Script Thread** | C# → C++ marshaling, argument boxing (`new InputArgument[]`), `PoolObject.Exists()` checks | Direct function pointer invocation in game memory (`natives.h`) in nanoseconds | **5–10× faster** per native call |
+| **Garbage Collector (GC) & Memory** | Constant allocations of `List<Ped>`, strings, and UI objects → periodic micro-stutters | Zero allocations in the game loop (static vectors, per-frame cache, stack memory) | **0 ms GC pauses** (flat frametime) |
+| **Dependencies & Startup** | Requires .NET 4.8, SHVDN, `MinHook.x64.dll`, `LemonUI.SHVDN3.dll` | Single `.asi` file (~150 KB) + `.ini` config | **Instant loading** and no SHVDNE version conflicts |
+
+---
+
+## Real-World Impact in GTA V Enhanced
+
+* **Rock-Solid 1% Low FPS (No Drops in Firefights or Heavy Traffic):** In the C# version, having 6–8 patrol cars downtown caused the game to choke due to hundreds of raycasts and per-frame traffic scans. In this C++ port, per-frame overhead is virtually indistinguishable from vanilla GTA V (~0.05–0.15 ms per frame).
+* **More Natural Police Behavior:** By introducing vision "blinking" and heading rotation caching, cops no longer act like omniscient radars with instant reaction times—while drastically reducing load on the `SHAPETEST` physics engine.
+* **Fixing the Worst Bottleneck of the Original C# Mod (`BetterChasesActive`):** The original mod called `World.GetNearbyPeds` and `World.GetNearbyVehicles` inside a loop for *every* police car on *every* frame. With 6 cruisers chasing you at 60 FPS, the C# mod scanned the entire ped pool 360 times per second and the entire vehicle pool 360 times per second.
+
+### How `worldGetAllPeds` Works in the C++ Mod
+
+* `worldGetAllPeds` is a built-in function provided directly by `ScriptHookV.dll` that copies pre-existing numeric handles from the game's internal pool into a stack-allocated array (`int handles[1024]`) in a couple of microseconds with zero heap allocations.
+* This snapshot runs only ~3 times per second (`PedSnapshotMs = 300`), and all other subsystems (`witnesses`, `crimes`, `dispatch`, `tactics`) read from that cached snapshot in RAM.
+
+---
+
+## Per-Frame Execution Breakdown (`scriptWait(0)`)
+
+1. **`cache::NewFrame()`** — Increments the frame counter and reads `GET_GAME_TIMER()` once (all other data, such as player coordinates or wanted level, is evaluated lazily on demand).
+2. **`menu::Update()`** — When the menu is closed, only checks the keyboard ring buffer and gamepad polling timer (every 50 ms). Text and rectangle rendering runs strictly when the menu is open.
+3. **`wanted::Update()`** — Sleeps until its timer elapses (100 ms).
+4. **`peds::Update()`** — Updates data for at most 2 cops per frame (`CopsPerFrame = 2`), while taking a global `worldGetAllPeds` snapshot every 300 ms.
+5. **`witnesses::Update()`** — Sleeps between vision "blinks" (350–500 ms), performs initial FOV cone culling via pure math using cached `heading` values, and fires a synchronous raycast only for a single lead cop.
+6. **`chase::Update()`** — When not wanted, performs a single cached check and exits immediately; during a pursuit, checks only the gunfire flag (`IS_PED_SHOOTING`) per frame while running full crime and escalation logic every 250 ms.
+7. **`tactics::Update()`** — Sets only a single `SET_PED_RESET_FLAG(cop, 128, TRUE)` per frame for taser-equipped cops (when the player is in a vehicle), while computing traffic braking and PIT logic from cache every 35 ms.
+8. **`warrants::Update()` & `DrawMarkers()`** — Warrant logic runs every 250 ms, and world markers render only when you have an active warrant and a suspicious cop is nearby.
+9. **`hud::Draw()` & `notify::Draw()`** — Return immediately on the very first line (0 render natives called) whenever nothing needs to be drawn on screen.
+
+Total execution time for the entire mod per frame in GTA V Enhanced is measured in hundreds of microseconds (**under 0.15 ms**, compared to a frame budget of 16.6 ms at 60 FPS or 6.9 ms at 144 FPS).
+
+---
+
+## `.ini` Configuration & FPS Presets
+
+Below are 4 ready-to-use `[Timing]` presets tailored to different target frame rates.
+
+### Balancing Logic
+
+* **At 30 FPS**, a single frame takes 33.3 ms, so timers should be slightly wider than one frame and per-tick budgets (`CopsPerFrame`, `CrimePedsPerTick`) slightly higher so cop list updates don't stretch over multiple seconds.
+* **At 144–240 FPS**, frames are very short (4–7 ms), allowing `CopsPerFrame` to be lowered to `1` while making responsiveness timers (`DrivingTacticsMs`, `SurrenderMs`, `PadPollMs`) snappier—the mod still runs significantly lighter per frame than at 60 FPS.
+
+If you keep a high latency setting—intended for 60/30 FPS—while running at 144–240 FPS (with `CopsPerFrame=1`),
+you will achieve the absolute minimum CPU load and the best possible 1% low FPS, at the cost of only a fraction of a second in AI response speed.
 
 
-## Этап 1
+### 1. 30 FPS Preset (Maximum Resource Savings, Smooth Frametime)
 
-## Этап 2
+Ideal for lower-end PCs or heavy graphics/ray-tracing setups in GTA V Enhanced where every millisecond spike is noticeable.
 
-
-## Этап 3 
-
-
-## Этап 3.1 
-
-
-
-
-##что стало лучше в итоге
-Параметр	C# версия (SHVDN + LemonUI) -----> C++ мод (нативный ScriptHookV) -----> Выигрыш
-
-Синхронные лучи (LOS Raycast) -----> 15–40+ лучей/сек (на каждого копа в радиусе 60 м каждые 200 мс)	2–3 луча/сек (один ведущий коп «моргает» раз в 500 мс, поиск — раз в 350 мс) -----> В 7–15 раз меньше самых тяжёлых вызовов движка
-
-Сканирование трафика и пешеходов -----> Каждый кадр (60–144 раза/сек) GetNearbyPeds + GetNearbyVehicles вокруг каждой машины копов -----> Раз в 150–300 мс один общий снимок + отсев по дистанции в памяти -----> В 20–40 раз меньше переборов пулов
-
-Проверка урона и убийств -----> Перебор всех педов на карте (150–250 чел.) каждые 250 мс -----> Отсев дальше 75 м в памяти + проверка порцией по 16 ближних педов -----> В 10–15 раз меньше нативов HAS_ENTITY_BEEN_DAMAGED
-
-Вызов нативов из скриптового потока -----> Маршалинг C# → C++, упаковка аргументов (new InputArgument[]), проверки PoolObject.Exists() -----> Прямой вызов указателя функции в памяти игры (natives.h) за наносекунды -----> В 5–10 раз быстрее на каждый вызов
-
-Сборщик мусора (GC) и память -----> Постоянные аллокации списков List<Ped>, строк и объектов UI → периодические микрофризы -----> Ноль аллокаций в игровом цикле (статические векторы, кэш кадра, стек) -----> 0 мс пауз GC (ровный фреймтайм)
-
-Зависимости и запуск -----> Нужны .NET 4.8, SHVDN, MinHook.x64.dll, LemonUI.SHVDN3.dll -----> Один .asi файл (~150 КБ) + .ini -----> Мгновенная загрузка и отсутствие конфликтов версий SHVDNE
-
-
-Что это даёт на практике в GTA V Enhanced
-	• Ровный 1% Low FPS (отсутствие просадок в перестрелках и плотном трафике): В C# версии при появлении 6–8 патрульных машин в центре города игра начинала «захлёбываться» из-за сотен лучей и сканирования трафика в каждом кадре. В вашем C++ моде нагрузка на кадр практически не отличается от чистой игры без модов (порядка 0.05–0.15 мс на кадр).
-	• Естественное поведение копов: За счёт «моргания» взгляда и кэша поворота heading копы перестали быть всевидящими радарами с мгновенной реакцией и при этом перестали нагружать физический движок SHAPETEST.
-	• И самое страшное в оригинальном C# моде (BetterChasesActive): он вызывал World.GetNearbyPeds и World.GetNearbyVehicles внутри цикла по каждой машине копов на каждый кадр! Если за вами гналось 6 машин полиции при 60 FPS, C#-мод 360 раз в секунду сканировал весь пул педов и 360 раз в секунду сканировал весь пул машин игры!
-Как работает worldGetAllPeds в вашем C++ моде:
-	• worldGetAllPeds — это встроенная функция самого ScriptHookV.dll, которая просто копирует готовые числовые хендлы из внутреннего пула игры в ваш массив на стеке int handles[1024] за пару микросекунд (без единой аллокации памяти).
-	• И делается это всего 3 раза в секунду (pedSnapshotMs = 300), а все остальные модули (witnesses, crimes, dispatch, tactics) берут уже готовый результат из оперативной памяти.
-
-
-
-Что происходит в каждом кадре (scriptWait(0)):
-
-1. cache::NewFrame() — просто увеличивает счётчик кадра и один раз читает GET_GAME_TIMER() (все остальные данные вроде позиции или звёзд читаются лениво и только по требованию).
-2. menu::Update() — если меню закрыто, проверяет только кольцевой буфер клавиатуры и таймер геймпада (раз в 50 мс). Отрисовка текста/прямоугольников работает только когда меню реально открыто.
-3. wanted::Update() — спит до срабатывания таймера (100 мс).
-4. peds::Update() — обновляет сведения максимум о 2 копах за кадр (CopsPerFrame=2), а общий снимок пула worldGetAllPeds делает раз в 300 мс.
-5. witnesses::Update() — спит между «морганиями» (350–500 мс), предварительный отсев по углу обзора делает чистой математикой по кэшированному heading, а синхронный луч пускает только для одного ведущего копа.
-6. chase::Update() — когда звёзд нет, делает одну проверку из кэша и сразу выходит; во время погони проверяет только флаг выстрела (IS_PED_SHOOTING), а всю логику преступлений и эскалации запускает раз в 250 мс.
-7. tactics::Update() — на каждый кадр ставит только один SET_PED_RESET_FLAG(cop, 128, TRUE) для копов с тайзерами (когда игрок в машине), а торможение перед трафиком и PIT считает по кэшу раз в 35 мс.
-8. warrants::Update() и DrawMarkers() — логика ордеров работает раз в 250 мс, а маркеры рисуются только если на вас есть активный ордер и рядом стоит присматривающийся коп.
-9. hud::Draw() и notify::Draw() — если в данный момент нечего показывать на экране, сразу выходят в первой строчке (0 нативов рендера).
-Суммарное время работы всего вашего мода на один кадр в GTA V Enhanced теперь измеряется сотнями микросекунд (меньше 0.15 мс при бюджете кадра 16.6 мс для 60 FPS или 6.9 мс для 144 FPS).
-
-
-
-##настройки ини
-Ниже — 4 готовых пресета секции [Timing] под разную частоту кадров.
-Главная логика баланса:
-• При 30 FPS один кадр длится 33.3 мс, поэтому таймеры должны быть чуть шире кадра, а лимиты за тик (CopsPerFrame, CrimePedsPerTick) — немного выше, чтобы обновление списка копов не растягивалось на секунды.
-• При 144–240 FPS кадры очень короткие (4–7 мс), поэтому CopsPerFrame можно снизить до 1, а таймеры проверок (DrivingTacticsMs, SurrenderMs, PadPollMs) сделать отзывчивее — мод всё равно будет работать в разы легче, чем при 60 FPS, за счёт высокой частоты кадров.
-
-1. Пресет для 30 FPS (максимальная экономия ресурсов, плавный фреймтайм)
-Подходит для слабых ПК или сборок с тяжёлой графикой/трассировкой в Enhanced, где каждый миллисекундный скачок заметен.
-ini
+```ini
 [Timing]
 PadPollMs=65
 WantedMs=130
@@ -82,11 +78,13 @@ PopulatedMs=650
 SurrenderMs=130
 WarrantMs=330
 DrivingTacticsMs=65
+```
 
+### 2. 60 FPS Preset (Gold Standard / Reference Balance)
 
-2. Пресет для 60 FPS (золотой стандарт / эталонный баланс)
-Оптимальный баланс между отзывчивостью ИИ полиции, плавным торможением в трафике и минимальной нагрузкой на CPU.
-ini
+Optimal balance between police AI responsiveness, smooth traffic braking, and minimal CPU overhead.
+
+```ini
 [Timing]
 PadPollMs=50
 WantedMs=100
@@ -105,11 +103,13 @@ PopulatedMs=500
 SurrenderMs=100
 WarrantMs=250
 DrivingTacticsMs=35
+```
 
+### 3. 144 FPS Preset (High Responsiveness, Minimal Per-Frame Load)
 
-3. Пресет для 144 FPS (высокая отзывчивость, минимальная нагрузка на кадр)
-За счёт того, что кадров в секунду больше, CopsPerFrame=1 обновляет копов даже быстрее, чем 2 на 60 FPS, но равномернее распределяет работу по кадрам (ровный 1% Low FPS).
-ini
+Because there are more frames per second, `CopsPerFrame=1` updates cops even faster than `2` at 60 FPS while distributing work much more evenly across frames (flat 1% Low FPS).
+
+```ini
 [Timing]
 PadPollMs=35
 WantedMs=80
@@ -128,38 +128,15 @@ PopulatedMs=450
 SurrenderMs=75
 WarrantMs=200
 DrivingTacticsMs=20
+```
 
+---
 
+## Traffic & PIT Authorization Combinations
 
-4. Пресет для 240 FPS (ультра-плавный фреймтайм и мгновенный отклик)
-Максимальная плавность физики притормаживания копов и отклика на кнопки при сохранении микроскопической нагрузки на каждый отдельный кадр.
-ini
-[Timing]
-PadPollMs=25
-WantedMs=60
-PedSnapshotMs=200
-WitnessMs=150
-WitnessTrackMs=400
-WitnessSearchMs=250
-CopStateMs=350
-CopsPerFrame=1
-CrimePedsPerTick=10
-CrimesMs=150
-DispatchMs=400
-CopScanMs=100
-TaserMs=120
-PopulatedMs=400
-SurrenderMs=50
-WarrantMs=150
-DrivingTacticsMs=12
+All 4 combinations of `CopsManageTraffic` and `RequirePITAuthorization`:
 
-Все 4 комбинации CopsManageTraffic RequirePITAuthorization:
-• CopsManageTraffic=1, RequirePITAuthorization=1 (по умолчанию): копы едут аккуратно среди трафика, не сбивают прохожих и не таранят вас, пока диспетчер не разрешит PIT (и даже после разрешения не таранят в толпе).
-• CopsManageTraffic=1, RequirePITAuthorization=0: копы объезжают и пропускают гражданских, но лично вас начинают жёстко таранить сразу же.
-• CopsManageTraffic=0, RequirePITAuthorization=1: копы сносят трафик и пешеходов на пути, но лично вашу машину не таранят, пока не получат разрешение на PIT.
-• CopsManageTraffic=0, RequirePITAuthorization=0: полностью отключает искусственное притормаживание — копы водят так же безбашенно, как в стандартной GTA V.
-
-
-
-
-
+* **`CopsManageTraffic=1`, `RequirePITAuthorization=1` (Default):** Cops drive carefully through traffic, avoid running over pedestrians, and will not ram you until dispatch authorizes a PIT maneuver (and even after authorization, they will not ram inside crowds).
+* **`CopsManageTraffic=1`, `RequirePITAuthorization=0`:** Cops steer around and yield to civilians, but will aggressively ram *your* vehicle immediately.
+* **`CopsManageTraffic=0`, `RequirePITAuthorization=1`:** Cops plow through traffic and pedestrians in their path, but will not ram your vehicle until PIT authorization is granted.
+* **`CopsManageTraffic=0`, `RequirePITAuthorization=0`:** Completely disables artificial braking/restraint—cops drive just as recklessly as in vanilla GTA V.

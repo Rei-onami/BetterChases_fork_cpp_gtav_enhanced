@@ -12,6 +12,7 @@
 #include "data/chase.h"
 #include "data/tactics.h"
 #include "data/warrants.h"
+//v0.4 Better Chases asi version (ScriptHookV, GTA V Enhanced)
 
 namespace
 {
