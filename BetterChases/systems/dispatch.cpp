@@ -163,12 +163,9 @@ namespace dispatch
             }
 
             // Стиль вождения: базовый (786468) + просёлки (262144) + прямо по полю (4194304, если игрок вне дорог и коп в радиусе)
-            // Стиль вождения ставим ТОЛЬКО если коп сейчас за рулём машины (чтобы не сбивать выход из авто)
-            if (c.alive && needStyle && c.unit && PED::GET_VEHICLE_PED_IS_IN(c.ped, FALSE) == c.unit)
+            // Стиль вождения ставим ТОЛЬКО водителю за рулём и ТОЛЬКО когда реально нужен хотя бы один offroad-флаг
+            if (c.alive && needStyle && c.unit && VEHICLE::GET_PED_IN_VEHICLE_SEAT(c.unit, -1, FALSE) == c.ped)
             {
-                int style = 786468;
-                if (chase.copsCanOffroad) style |= 262144;
-
                 bool fullOffroad = false;
                 if (chase.copsCanOffroadFull && s_playerOffroad)
                 {
@@ -176,12 +173,19 @@ namespace dispatch
                     const float dy = c.pos.y - playerPos.y;
                     fullOffroad = (dx * dx + dy * dy) <= offroadRadSq;
                 }
-                if (fullOffroad) style |= 4194304;
 
-                if (c.drivingStyleApplied != style)
+                // Если ни обычный offroad, ни fullOffroad сейчас не требуются — не трогаем родной стиль игры
+                if (chase.copsCanOffroad || fullOffroad)
                 {
-                    TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, style);
-                    c.drivingStyleApplied = style;
+                    int style = 786468;
+                    if (chase.copsCanOffroad) style |= 262144;
+                    if (fullOffroad) style |= 4194304;
+
+                    if (c.drivingStyleApplied != style)
+                    {
+                        TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, style);
+                        c.drivingStyleApplied = style;
+                    }
                 }
             }
 
