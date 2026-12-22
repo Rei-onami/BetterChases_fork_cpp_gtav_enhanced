@@ -129,14 +129,15 @@ namespace dispatch
                 PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 41, !chase.noCommandeering);
                 c.noCommandeer = chase.noCommandeering;
             }
-            const int wantOffroad = chase.copsCanOffroad ? 1 : 0;
-            if (c.alive && c.offroadApplied != wantOffroad)
+
+            // Меняем стиль вождения ТОЛЬКО если настройка включена и коп реально сидит за рулём
+            if (chase.copsCanOffroad && c.alive && c.offroadApplied != 1
+                && c.unit && VEHICLE::GET_PED_IN_VEHICLE_SEAT(c.unit, -1, FALSE) == c.ped)
             {
-                // Стиль вождения: 786468 (обычная погоня) vs 262144 (разрешить срезать по бездорожью/полям)
-                TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, wantOffroad ? 786468 | 262144 : 786468);
-                PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 52, wantOffroad != 0); // CA_CanDriveOnPavement / offroad
-                c.offroadApplied = wantOffroad;
+                TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, 786468 | 262144);
+                c.offroadApplied = 1;
             }
+
             if (!c.unit || std::find(seen.begin(), seen.end(), c.unit) != seen.end()) continue;
             seen.push_back(c.unit);
 
