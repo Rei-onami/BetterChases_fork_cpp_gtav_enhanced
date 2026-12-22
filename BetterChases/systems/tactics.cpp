@@ -115,11 +115,15 @@ namespace
                 else
                     ++it;
             }
-
+            
+            //выдавать тайзер ТОЛЬКО пешим копам(когда они вышли из машины)
             for (const peds::Cop& c : peds::Cops())
             {
                 if (!c.updatedAt || !c.alive) continue;
                 if (s_modifiedCops.count(c.ped)) continue;
+
+                // Не выдаём тайзер копам внутри машины — иначе они не выходят из авто!
+                if (PED::IS_PED_IN_ANY_VEHICLE(c.ped, FALSE)) continue;
 
                 const bool nearPlayer = DistSq(c.pos, playerPos) <= TASER_RANGE_SQ;
                 if (nearPlayer || PED::IS_PED_IN_COMBAT(c.ped, playerPed))

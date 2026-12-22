@@ -163,7 +163,8 @@ namespace dispatch
             }
 
             // Стиль вождения: базовый (786468) + просёлки (262144) + прямо по полю (4194304, если игрок вне дорог и коп в радиусе)
-            if (c.alive && needStyle)
+            // Стиль вождения ставим ТОЛЬКО если коп сейчас за рулём машины (чтобы не сбивать выход из авто)
+            if (c.alive && needStyle && c.unit && PED::GET_VEHICLE_PED_IS_IN(c.ped, FALSE) == c.unit)
             {
                 int style = 786468;
                 if (chase.copsCanOffroad) style |= 262144;
@@ -180,7 +181,6 @@ namespace dispatch
                 if (c.drivingStyleApplied != style)
                 {
                     TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, style);
-                    PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 52, (chase.copsCanOffroad || fullOffroad) ? TRUE : FALSE);
                     c.drivingStyleApplied = style;
                 }
             }
