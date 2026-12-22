@@ -20,13 +20,19 @@ namespace
     std::string s_page;
 
     void AddB(const char* key, const char* label, bool& v)
-    { s_options.push_back({ s_page, key, label, Type::Bool, &v, 0, 1, 1 }); }
+    {
+        s_options.push_back({ s_page, key, label, Type::Bool, &v, 0, 1, 1 });
+    }
 
     void AddI(const char* key, const char* label, int& v, int min, int max, int step = 1)
-    { s_options.push_back({ s_page, key, label, Type::Int, &v, min, max, step }); }
+    {
+        s_options.push_back({ s_page, key, label, Type::Int, &v, min, max, step });
+    }
 
     void AddT(const char* key, const char* label, int& v, Type type, int max)
-    { s_options.push_back({ s_page, key, label, type, &v, 0, max, 1 }); }
+    {
+        s_options.push_back({ s_page, key, label, type, &v, 0, max, 1 });
+    }
 
     // Порядок строк здесь = порядок пунктов в меню и в INI.
     void Build()
@@ -43,6 +49,7 @@ namespace
         AddB("CopsManageTraffic", "Cops Manage Traffic", s.chase.copsManageTraffic);
         AddB("WreckedCopsStopChasing", "Wrecked Cops Stop", s.chase.wreckedCopsStop);
         AddB("DisallowCopCommandeering", "Cops Won't Commandeer", s.chase.noCommandeering);
+        AddB("CopsCanOffroad", "Cops Can Offroad", s.chase.copsCanOffroad);
         AddB("RequirePITAuthorization", "Require PIT Auth", s.chase.requirePit);
         AddB("RequireLethalForceAuthorization", "Require Lethal Auth", s.chase.requireLethal);
         AddB("AllowBustOpportunity", "Extra Bust Opportunity", s.chase.allowBust);
@@ -298,3 +305,4 @@ namespace cfg
         return ok && MoveFileExW(tmp.c_str(), s_iniPath.c_str(), MOVEFILE_REPLACE_EXISTING) != 0;
     }
 }
+

@@ -7,15 +7,17 @@
 namespace cfg
 {
     struct Phase { bool enabled; int length; int wantedLevel; bool pit; bool lethal; bool backup; };
-    struct Star  { int groundMin; int groundMax; int airMin; bool pit; bool lethal; };
+    struct Star { int groundMin; int groundMax; int airMin; bool pit; bool lethal; };
     struct Crime
     {
         bool enabled; int maxWantedLevel; int witnessThreshold; int wantedLevel;
         bool pit; bool lethal; bool backup; int speed;
     };
 
-    enum CrimeId { GTA, STOLEN, SPEEDING, RECKLESS, ARMED, AIMING, ASSAULT,
-                   POLICE_ASSAULT, SHOOTING, MURDER, POLICE_MURDER, CRIME_COUNT };
+    enum CrimeId {
+        GTA, STOLEN, SPEEDING, RECKLESS, ARMED, AIMING, ASSAULT,
+        POLICE_ASSAULT, SHOOTING, MURDER, POLICE_MURDER, CRIME_COUNT
+    };
 
     enum WantedMode { WANTED_FULL = 0, WANTED_PASSIVE = 1 };
 
@@ -39,6 +41,7 @@ namespace cfg
             bool copsManageTraffic = true;
             bool wreckedCopsStop = true;
             bool noCommandeering = true;
+            bool copsCanOffroad = true;     // разрешить копам съезжать на бездорожье
             bool requirePit = true;
             bool requireLethal = true;
             bool allowBust = true;
@@ -50,9 +53,9 @@ namespace cfg
 
         bool  escalationEnabled = true;
         Phase phase[4] = {
-            { true, 30, 0, false, false, true  },
-            { true, 30, 0, false, false, true  },
-            { true, 30, 0, false, false, true  },
+            { true, 30, 0, false, false, true },
+            { true, 30, 0, false, false, true },
+            { true, 30, 0, false, false, true },
             { true, 30, 3, true,  false, false },
         };
 
@@ -60,26 +63,26 @@ namespace cfg
         bool ignoreDistantCops = true;     // не учитывать далёких копов в лимите диспетчера
         int  activeCopRadius = 180;        // радиус активных экипажей в погоне, м
         Star star[5] = {
-            {  1, 2,  0, false, false },
-            {  2, 3,  0, false, false },
-            {  3, 4,  0, false, false },
-            {  4, 6,  1, true,  false },
-            { -1, 0, -1, true,  true  },
+            { 1, 2,  0, false, false },
+            { 2, 3,  0, false, false },
+            { 3, 4,  0, false, false },
+            { 4, 6,  1, true,  false },
+            { -1, 0, -1, true,  true },
         };
 
         //        вкл  макс свид звёзд PIT    огонь  подкр скорость
         Crime crime[CRIME_COUNT] = {
-            { true, 2, 20, 0, false, false, true,  0  },  // GTA
-            { true, 2, 40, 0, false, false, true,  0  },  // Stolen
+            { true, 2, 20, 0, false, false, true,  0 },  // GTA
+            { true, 2, 40, 0, false, false, true,  0 },  // Stolen
             { true, 2, 40, 0, false, false, true,  35 },  // Speeding
             { true, 3, 20, 0, false, false, true,  15 },  // Reckless
-            { true, 4, 40, 2, false, false, true,  0  },  // Armed
-            { true, 4, 40, 3, true,  false, true,  0  },  // Aiming
-            { true, 4, 30, 3, true,  false, true,  0  },  // Assault
-            { true, 0, 10, 3, true,  false, true,  0  },  // PoliceAssault
-            { true, 4, 10, 4, true,  true,  false, 0  },  // Shooting
-            { true, 0, 40, 4, true,  true,  true,  0  },  // Murder
-            { true, 0, 10, 5, true,  true,  false, 0  },  // PoliceMurder
+            { true, 4, 40, 2, false, false, true,  0 },  // Armed
+            { true, 4, 40, 3, true,  false, true,  0 },  // Aiming
+            { true, 4, 30, 3, true,  false, true,  0 },  // Assault
+            { true, 0, 10, 3, true,  false, true,  0 },  // PoliceAssault
+            { true, 4, 10, 4, true,  true,  false, 0 },  // Shooting
+            { true, 0, 40, 4, true,  true,  true,  0 },  // Murder
+            { true, 0, 10, 5, true,  true,  false, 0 },  // PoliceMurder
         };
 
         struct
