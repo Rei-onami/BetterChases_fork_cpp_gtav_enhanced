@@ -109,7 +109,7 @@ namespace dispatch
 
         const auto& chase = cfg::o.chase;
         if (!cfg::o.dispatchEnabled) RestoreServices();
-        if (!cfg::o.dispatchEnabled && !chase.noCommandeering && !chase.wreckedCopsStop) return;
+        if (!cfg::o.dispatchEnabled && !chase.noCommandeering && !chase.wreckedCopsStop && !chase.copsCanOffroad) return;
 
         const bool filterDist = cfg::o.dispatchEnabled && cfg::o.ignoreDistantCops;
         const Vector3 playerPos = filterDist ? ENTITY::GET_ENTITY_COORDS(cache::PlayerPed(), FALSE) : Vector3{};
@@ -129,7 +129,14 @@ namespace dispatch
                 PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 41, !chase.noCommandeering);
                 c.noCommandeer = chase.noCommandeering;
             }
-
+            const int wantOffroad = chase.copsCanOffroad ? 1 : 0;
+            if (c.alive && c.offroadApplied != wantOffroad)
+            {
+                // Стиль вождения: 786468 (обычная погоня) vs 262144 (разрешить срезать по бездорожью/полям)
+                TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, wantOffroad ? 786468 | 262144 : 786468);
+                PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 52, wantOffroad != 0); // CA_CanDriveOnPavement / offroad
+                c.offroadApplied = wantOffroad;
+            }
             if (!c.unit || std::find(seen.begin(), seen.end(), c.unit) != seen.end()) continue;
             seen.push_back(c.unit);
 

@@ -23,7 +23,8 @@ namespace peds
         bool    alive = false;
         Vehicle unit = 0;              // его машина (текущая или последняя), если на ходу
         Unit    kind = Unit::None;
-        bool    noCommandeer = false;  // запрет угона уже выставлен
+        bool noCommandeer = false;
+        int  offroadApplied = -1;      // -1 не выставлено, 0 выкл, 1 вкл
         int     updatedAt = 0;         // 0 = сведений ещё нет
     };
 

@@ -43,6 +43,7 @@ namespace
         AddB("CopsManageTraffic", "Cops Manage Traffic", s.chase.copsManageTraffic);
         AddB("WreckedCopsStopChasing", "Wrecked Cops Stop", s.chase.wreckedCopsStop);
         AddB("DisallowCopCommandeering", "Cops Won't Commandeer", s.chase.noCommandeering);
+        AddB("CopsCanOffroad", "Cops Can Offroad", s.chase.copsCanOffroad);
         AddB("RequirePITAuthorization", "Require PIT Auth", s.chase.requirePit);
         AddB("RequireLethalForceAuthorization", "Require Lethal Auth", s.chase.requireLethal);
         AddB("AllowBustOpportunity", "Extra Bust Opportunity", s.chase.allowBust);

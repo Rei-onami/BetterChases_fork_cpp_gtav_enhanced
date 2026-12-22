@@ -39,6 +39,7 @@ namespace cfg
             bool copsManageTraffic = true;
             bool wreckedCopsStop = true;
             bool noCommandeering = true;
+            bool copsCanOffroad = true;     // разрешить копам съезжать на бездорожье
             bool requirePit = true;
             bool requireLethal = true;
             bool allowBust = true;
