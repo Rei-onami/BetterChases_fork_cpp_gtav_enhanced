@@ -41,7 +41,10 @@ namespace cfg
             bool copsManageTraffic = true;
             bool wreckedCopsStop = true;
             bool noCommandeering = true;
-            bool copsCanOffroad = true;     // разрешить копам съезжать на бездорожье
+            bool copsCanOffroad = true;
+            bool copsCanOffroadFull = true;      // флаг 4194304 (прямо без дорог), когда игрок уехал в поле/пустыню
+            int  offroadNodeDist = 38;           // дистанция от ближайшей дороги до игрока (м), чтобы считать бездорожьем
+            int  activeCopRadiusOffRoad = 200;   // радиус копов (м), получающих флаг 4194304 на бездорожье
             bool requirePit = true;
             bool requireLethal = true;
             bool allowBust = true;
@@ -117,6 +120,7 @@ namespace cfg
             int crimePedsPerTick = 16;    // ближних педов на проверку урона/убийств за опрос
             int crimesMs = 250;
             int dispatchMs = 500;
+            int offroadCheckMs = 1000;           // интервал проверки "игрок далеко от дорог", мс
             int copScanMs = 150;
             int drivingTacticsMs = 35;    // интервал притормаживания копов (PIT / трафик), мс
             int taserMs = 200;

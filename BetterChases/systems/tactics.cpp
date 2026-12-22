@@ -24,6 +24,7 @@ namespace
     Every s_drivingTimer;
     Every s_populatedTimer;
     Every s_surrenderTimer;
+    Every s_taserTimer;
 
     std::unordered_set<Ped> s_modifiedCops;
     std::vector<CachedVeh>  s_nearbyVehicles;
@@ -101,9 +102,12 @@ namespace
             return;
         }
 
+        const Vector3 playerPos = cache::PlayerPos();
+        constexpr float TASER_RANGE_SQ = 60.0f * 60.0f;
+
+        // Раз в copScanMs переводим ближних копов (и всех в бою) на тайзер
         if (s_copScanTimer.Due(cfg::o.timing.copScanMs))
         {
-            // Чистим мёртвых/исчезнувших копов из набора
             for (auto it = s_modifiedCops.begin(); it != s_modifiedCops.end(); )
             {
                 if (!ENTITY::DOES_ENTITY_EXIST(*it) || ENTITY::IS_ENTITY_DEAD(*it, FALSE))
@@ -112,28 +116,37 @@ namespace
                     ++it;
             }
 
-            // Переводим новых вступивших в бой копов на тайзер
             for (const peds::Cop& c : peds::Cops())
             {
                 if (!c.updatedAt || !c.alive) continue;
                 if (s_modifiedCops.count(c.ped)) continue;
 
-                if (PED::IS_PED_IN_COMBAT(c.ped, playerPed))
+                const bool nearPlayer = DistSq(c.pos, playerPos) <= TASER_RANGE_SQ;
+                if (nearPlayer || PED::IS_PED_IN_COMBAT(c.ped, playerPed))
                 {
-                    if (WEAPON::GET_SELECTED_PED_WEAPON(c.ped) != WEAPON_STUNGUN)
-                    {
-                        WEAPON::GIVE_WEAPON_TO_PED(c.ped, WEAPON_STUNGUN, 10, FALSE, TRUE);
-                        WEAPON::SET_CURRENT_PED_WEAPON(c.ped, WEAPON_STUNGUN, TRUE);
-                    }
+                    WEAPON::GIVE_WEAPON_TO_PED(c.ped, WEAPON_STUNGUN, 100, FALSE, TRUE);
+                    WEAPON::SET_CURRENT_PED_WEAPON(c.ped, WEAPON_STUNGUN, TRUE);
                     PED::SET_PED_CAN_SWITCH_WEAPON(c.ped, FALSE);
-                    PED::SET_PED_FIRING_PATTERN(c.ped, 0xC6EE6B4C);
-                    WEAPON::SET_PED_INFINITE_AMMO(c.ped, FALSE, WEAPON_STUNGUN);
+                    WEAPON::SET_PED_INFINITE_AMMO(c.ped, TRUE, WEAPON_STUNGUN);
                     s_modifiedCops.insert(c.ped);
                 }
             }
         }
 
         if (s_modifiedCops.empty()) return;
+
+        // Раз в TaserMs следим, чтобы игра не переключила копа обратно на пистолет/дубинку
+        if (s_taserTimer.Due(cfg::o.timing.taserMs))
+        {
+            for (Ped cop : s_modifiedCops)
+            {
+                if (WEAPON::GET_SELECTED_PED_WEAPON(cop) != WEAPON_STUNGUN)
+                {
+                    WEAPON::GIVE_WEAPON_TO_PED(cop, WEAPON_STUNGUN, 100, FALSE, TRUE);
+                    WEAPON::SET_CURRENT_PED_WEAPON(cop, WEAPON_STUNGUN, TRUE);
+                }
+            }
+        }
 
         const bool playerProtected =
             cache::PlayerVehicle() != 0 ||
@@ -143,11 +156,12 @@ namespace
 
         if (playerProtected)
         {
-            // Блокируем выстрел только тем копам, которые ведут бой с игроком
+            // Блокируем выстрел только когда игрок в машине, уже оглушён или лежит
             for (Ped cop : s_modifiedCops)
                 PED::SET_PED_RESET_FLAG(cop, 128, TRUE);
         }
     }
+
 
     // Оптимизировано: координаты машин кэшируются при сканировании, а физика торможения
     // работает с шагом ~35 мс вместо 144 раз в секунду.

@@ -16,6 +16,33 @@ namespace
     Every s_timer;
     Every s_resend;
 
+    Every s_offroadTimer;
+    bool  s_playerOffroad = false;
+
+    void UpdatePlayerOffroad(const Vector3& playerPos)
+    {
+        if (!cfg::o.chase.copsCanOffroadFull)
+        {
+            s_playerOffroad = false;
+            return;
+        }
+        if (!s_offroadTimer.Due(cfg::o.timing.offroadCheckMs)) return;
+
+        Vector3 nodePos{};
+        // 1 = учитывать все автомобильные дороги/тропы; если узла нет — считаем бездорожьем
+        if (!PATH::GET_NTH_CLOSEST_VEHICLE_NODE(playerPos.x, playerPos.y, playerPos.z, 1, &nodePos, 1, 3.0f, 0.0f))
+        {
+            s_playerOffroad = true;
+            return;
+        }
+
+        const float dx = playerPos.x - nodePos.x;
+        const float dy = playerPos.y - nodePos.y;
+        const float dz = playerPos.z - nodePos.z;
+        const float thresh = static_cast<float>(cfg::o.chase.offroadNodeDist);
+        s_playerOffroad = (dx * dx + dy * dy + dz * dz) > (thresh * thresh);
+    }
+
     cfg::Star Limits(int level)
     {
         return level >= 1 && level <= 5 ? cfg::o.star[level - 1] : cfg::Star{ 0, 0, 0, false, false };
@@ -73,6 +100,7 @@ namespace dispatch
     void Reset()
     {
         s_addGround = s_addAir = 0;
+        s_playerOffroad = false;
         RestoreServices();
     }
 
@@ -108,12 +136,17 @@ namespace dispatch
         if (!s_timer.Due(cfg::o.timing.dispatchMs)) return;
 
         const auto& chase = cfg::o.chase;
+        const bool needStyle = chase.copsCanOffroad || chase.copsCanOffroadFull;
         if (!cfg::o.dispatchEnabled) RestoreServices();
-        if (!cfg::o.dispatchEnabled && !chase.noCommandeering && !chase.wreckedCopsStop && !chase.copsCanOffroad) return;
+        if (!cfg::o.dispatchEnabled && !chase.noCommandeering && !chase.wreckedCopsStop && !needStyle) return;
 
         const bool filterDist = cfg::o.dispatchEnabled && cfg::o.ignoreDistantCops;
-        const Vector3 playerPos = filterDist ? ENTITY::GET_ENTITY_COORDS(cache::PlayerPed(), FALSE) : Vector3{};
+        const Vector3 playerPos = (filterDist || needStyle) ? cache::PlayerPos() : Vector3{};
+
+        if (needStyle) UpdatePlayerOffroad(playerPos);
+
         const float maxDistSq = static_cast<float>(cfg::o.activeCopRadius * cfg::o.activeCopRadius);
+        const float offroadRadSq = static_cast<float>(chase.activeCopRadiusOffRoad * chase.activeCopRadiusOffRoad);
 
         static std::vector<Vehicle> seen;
         seen.clear();
@@ -123,28 +156,41 @@ namespace dispatch
         {
             if (!c.updatedAt) continue;
 
-            // Динамическое применение настройки DisallowCopCommandeering из INI/меню
             if (c.alive && c.noCommandeer != chase.noCommandeering)
             {
                 PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 41, !chase.noCommandeering);
                 c.noCommandeer = chase.noCommandeering;
             }
-            const int wantOffroad = chase.copsCanOffroad ? 1 : 0;
-            if (c.alive && c.offroadApplied != wantOffroad)
+
+            // Стиль вождения: базовый (786468) + просёлки (262144) + прямо по полю (4194304, если игрок вне дорог и коп в радиусе)
+            if (c.alive && needStyle)
             {
-                // Стиль вождения: 786468 (обычная погоня) vs 262144 (разрешить срезать по бездорожью/полям)
-                TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, wantOffroad ? 786468 | 262144 : 786468);
-                PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 52, wantOffroad != 0); // CA_CanDriveOnPavement / offroad
-                c.offroadApplied = wantOffroad;
+                int style = 786468;
+                if (chase.copsCanOffroad) style |= 262144;
+
+                bool fullOffroad = false;
+                if (chase.copsCanOffroadFull && s_playerOffroad)
+                {
+                    const float dx = c.pos.x - playerPos.x;
+                    const float dy = c.pos.y - playerPos.y;
+                    fullOffroad = (dx * dx + dy * dy) <= offroadRadSq;
+                }
+                if (fullOffroad) style |= 4194304;
+
+                if (c.drivingStyleApplied != style)
+                {
+                    TASK::SET_DRIVE_TASK_DRIVING_STYLE(c.ped, style);
+                    PED::SET_PED_COMBAT_ATTRIBUTES(c.ped, 52, (chase.copsCanOffroad || fullOffroad) ? TRUE : FALSE);
+                    c.drivingStyleApplied = style;
+                }
             }
+
             if (!c.unit || std::find(seen.begin(), seen.end(), c.unit) != seen.end()) continue;
             seen.push_back(c.unit);
 
-            // Настройка WreckedCopsStopChasing из INI/меню
             if (chase.wreckedCopsStop && (c.kind == peds::Unit::Ground || c.kind == peds::Unit::Boat))
                 StopWrecked(c.unit);
 
-            // Игнорируем далёкие экипажи при подсчёте лимита диспетчера (0 лишних нативов — координаты из кэша)
             if (filterDist)
             {
                 const float dx = c.pos.x - playerPos.x;
@@ -165,6 +211,7 @@ namespace dispatch
         Services(s_ground, moreGround, resend, GROUND_IDS, 3);
         Services(s_air, moreAir, resend, AIR_IDS, 2);
     }
+
 
 }
 

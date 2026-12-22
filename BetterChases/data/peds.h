@@ -24,7 +24,7 @@ namespace peds
         Vehicle unit = 0;              // его машина (текущая или последняя), если на ходу
         Unit    kind = Unit::None;
         bool noCommandeer = false;
-        int  offroadApplied = -1;      // -1 не выставлено, 0 выкл, 1 вкл
+        int  drivingStyleApplied = -1; // последняя применённая маска стиля вождения (-1 = не выставлено)
         int     updatedAt = 0;         // 0 = сведений ещё нет
     };
 

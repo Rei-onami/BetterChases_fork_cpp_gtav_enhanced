@@ -50,6 +50,9 @@ namespace
         AddB("WreckedCopsStopChasing", "Wrecked Cops Stop", s.chase.wreckedCopsStop);
         AddB("DisallowCopCommandeering", "Cops Won't Commandeer", s.chase.noCommandeering);
         AddB("CopsCanOffroad", "Cops Can Offroad", s.chase.copsCanOffroad);
+        AddB("CopsCanOffroadFull", "Cops Full Offroad (No Roads)", s.chase.copsCanOffroadFull);
+        AddI("OffroadNodeDist", "Offroad Road Dist (m)", s.chase.offroadNodeDist, 15, 150, 5);
+        AddI("ActiveCopRadiusOffRoad", "Offroad Cop Radius (m)", s.chase.activeCopRadiusOffRoad, 50, 500, 10);
         AddB("RequirePITAuthorization", "Require PIT Auth", s.chase.requirePit);
         AddB("RequireLethalForceAuthorization", "Require Lethal Auth", s.chase.requireLethal);
         AddB("AllowBustOpportunity", "Extra Bust Opportunity", s.chase.allowBust);
@@ -162,6 +165,7 @@ namespace
         AddI("CrimePedsPerTick", "Crime Peds / Check", t.crimePedsPerTick, 4, 128, 4);
         AddI("CrimesMs", "Crimes ms", t.crimesMs, 50, 1000, 10);
         AddI("DispatchMs", "Dispatch ms", t.dispatchMs, 100, 3000, 50);
+        AddI("OffroadCheckMs", "Offroad Check ms", t.offroadCheckMs, 250, 5000, 100);
         AddI("CopScanMs", "Cop Target Scan ms", t.copScanMs, 0, 1000, 10);
         AddI("DrivingTacticsMs", "Driving Tactics ms", t.drivingTacticsMs, 0, 200, 5);
         AddI("TaserMs", "Taser Reapply ms", t.taserMs, 0, 1000, 10);
